@@ -1,0 +1,11 @@
+product_sku,product_name,category,variant_sku,variant_label,size_tag,price,stock_qty,description
+NAR,Ev Yapımı Nar Ekşisi,Sos & Ekşi,NAR-500,500 ml Şişe,500ml,260.00,15,%100 doğal katkısız ev yapımı nar ekşisi (500 ml cam şişe)
+NAR,Ev Yapımı Nar Ekşisi,Sos & Ekşi,NAR-250,250 ml Şişe,250ml,150.00,20,%100 doğal katkısız ev yapımı nar ekşisi (250 ml cam şişe)
+ELM-500,Doğal Elma Sirkesi,Sirke,ELM-500,500 ml Şişe,500ml,95.00,30,Doğal fermantasyon ev yapımı elma sirkesi
+ALC-500,Doğal Alıç Sirkesi,Sirke,ALC-500,500 ml Şişe,500ml,120.00,12,Doğal fermantasyon alıç sirkesi
+UZM-500,Üzüm Sirkesi,Sirke,UZM-500,500 ml Şişe,500ml,90.00,25,Geleneksel doğal üzüm sirkesi
+ZEY,Soğuk Sıkım Zeytinyağı,Zeytinyağı,ZEY-1L,1 L Şişe,1L,480.00,10,Erken hasat soğuk sıkım sızma zeytinyağı (1 litre)
+ZEY,Soğuk Sıkım Zeytinyağı,Zeytinyağı,ZEY-500,500 ml Şişe,500ml,260.00,18,Erken hasat soğuk sıkım sızma zeytinyağı (500 ml)
+BAL-850,Çiçek Balı,Bal & Kahvaltılık,BAL-850,850 g Kavanoz,850g,390.00,8,Yüksek yayla doğal süzme çiçek balı
+TAH-500,Taş Değirmen Tahin,Bal & Kahvaltılık,TAH-500,500 g Kavanoz,500g,165.00,14,Yerli susamdan taş değirmen çifte kavrulmuş tahin
+PEK-700,Keçiboynuzu Pekmezi,Bal & Kahvaltılık,PEK-700,700 g Kavanoz,700g,180.00,5,Soğuk pres doğal keçiboynuzu (harnup) pekmezi

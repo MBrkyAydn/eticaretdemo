@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Örnek Mağaza (10 Ürün Test)</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 820px; margin: 20px auto; padding: 0 12px; }
+    table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
+    th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; font-size: 14px; }
+    button { cursor: pointer; padding: 4px 10px; }
+    input, textarea { display: block; width: 100%; max-width: 360px; margin: 4px 0 8px; padding: 6px; box-sizing: border-box; }
+  </style>
+</head>
+<body>
+  <h1>Örnek Mağaza (10 Ürün Simülasyon)</h1>
+  <div id="ai-pay-box" style="display:none; border:2px solid #2563eb; padding:12px; margin-bottom:16px; background:#eff6ff;">
+    <strong>AI Asistan Sipariş Ödeme Ekranı</strong>
+    <p id="ai-pay-info" style="margin:6px 0;"></p>
+    <button type="button" onclick="alert('Simülasyon: Kart ödemesi onaylandı!')">Kart ile Ödemeyi Tamamla (Simülasyon)</button>
+  </div>
+  <p>
+    <button type="button" onclick="refreshAll()">Stok &amp; Siparişleri Yenile</button>
+    <button type="button" onclick="resetStore()">Stokları Sıfırla (İlk Haline Döndür)</button>
+  </p>
+
+  <h2>Ürünler (Canlı Stok)</h2>
+  <table>
+    <thead>
+      <tr><th>SKU</th><th>Ürün</th><th>Fiyat</th><th>Stok</th><th>İşlem</th></tr>
+    </thead>
+    <tbody id="products"></tbody>
+  </table>
+
+  <h2>Sepet</h2>
+  <div id="cart">Sepet boş.</div>
+  <p><strong>Toplam:</strong> <span id="total">0.00</span> TRY</p>
+
+  <h2>Checkout (Siparişi Tamamla)</h2>
+  <form id="checkout-form">
+    <label>Ad Soyad <input id="c-name" required /></label>
+    <label>Telefon <input id="c-phone" required /></label>
+    <label>Adres <textarea id="c-address" rows="2" required></textarea></label>
+    <button type="submit">Sipariş Oluştur</button>
+  </form>
+  <p id="result"></p>
+
+  <h2>Mağazaya Düşen Siparişler (Web + AI Asistan)</h2>
+  <table>
+    <thead>
+      <tr><th>Mağaza Sipariş ID</th><th>Kaynak</th><th>Müşteri</th><th>Kalemler</th><th>Toplam</th><th>Durum</th></tr>
+    </thead>
+    <tbody id="orders"><tr><td colspan="6">Henüz sipariş yok.</td></tr></tbody>
+  </table>
+
+  <script>
+    let products = [];
+    let cart = {};
+
+    async function loadProducts() {
+      const res = await fetch('/api/products');
+      const data = await res.json();
+      products = data.products || [];
+      const tbody = document.getElementById('products');
+      tbody.innerHTML = products.map(p => `
+        <tr>
+          <td>${p.sku}</td>
+          <td>${p.name}</td>
+          <td>${p.price.toFixed(2)} ${p.currency}</td>
+          <td><strong>${p.stock}</strong></td>
+          <td><button type="button" onclick="addToCart('${p.sku}')" ${p.stock <= 0 ? 'disabled' : ''}>Sepete Ekle</button></td>
+        </tr>
+      `).join('');
+    }
+
+    async function loadOrders() {
+      const res = await fetch('/api/orders');
+      const data = await res.json();
+      const list = data.orders || [];
+      const tbody = document.getElementById('orders');
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6">Henüz sipariş yok.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = list.map(o => `
+        <tr>
+          <td>${o.external_order_id}${o.source_order_number ? ' (' + o.source_order_number + ')' : ''}</td>
+          <td>${o.source}</td>
+          <td>${o.customer_name || '-'} (${o.phone || '-'})</td>
+          <td>${(o.items || []).map(i => i.quantity + 'x ' + i.sku).join(', ')}</td>
+          <td>${Number(o.total || 0).toFixed(2)} ${o.currency}</td>
+          <td><strong>${o.status}</strong></td>
+        </tr>
+      `).join('');
+    }
+
+    async function refreshAll() {
+      await loadProducts();
+      await loadOrders();
+    }
+
+    async function resetStore() {
+      await fetch('/api/reset', { method: 'POST' });
+      cart = {};
+      renderCart();
+      await refreshAll();
+    }
+
+    function addToCart(sku) {
+      const p = products.find(x => x.sku === sku);
+      if (!p) return;
+      const cur = cart[sku] || 0;
+      if (cur + 1 > p.stock) return alert('Stok yetersiz.');
+      cart[sku] = cur + 1;
+      renderCart();
+    }
+
+    function removeFromCart(sku) {
+      delete cart[sku];
+      renderCart();
+    }
+
+    function renderCart() {
+      const entries = Object.entries(cart);
+      const box = document.getElementById('cart');
+      if (entries.length === 0) {
+        box.textContent = 'Sepet boş.';
+        document.getElementById('total').textContent = '0.00';
+        return;
+      }
+      let total = 0;
+      box.innerHTML = entries.map(([sku, qty]) => {
+        const p = products.find(x => x.sku === sku);
+        const line = p.price * qty;
+        total += line;
+        return `<div>${qty}x ${p.name} (${line.toFixed(2)} TRY) <button type="button" onclick="removeFromCart('${sku}')">Sil</button></div>`;
+      }).join('');
+      document.getElementById('total').textContent = total.toFixed(2);
+    }
+
+    document.getElementById('checkout-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const items = Object.entries(cart).map(([sku, quantity]) => ({ sku, quantity }));
+      const resEl = document.getElementById('result');
+      if (items.length === 0) {
+        resEl.textContent = 'Sepet boş.';
+        return;
+      }
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customer_name: document.getElementById('c-name').value,
+          phone: document.getElementById('c-phone').value,
+          address: document.getElementById('c-address').value,
+          items
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        resEl.textContent = 'Hata: ' + (data.error || res.status);
+        return;
+      }
+      cart = {};
+      renderCart();
+      await refreshAll();
+      resEl.textContent = 'Sipariş alındı: ' + data.external_order_id + ' (' + data.total.toFixed(2) + ' TRY)';
+    });
+
+    const qp = new URLSearchParams(window.location.search);
+    if (qp.get('order')) {
+      document.getElementById('ai-pay-box').style.display = 'block';
+      document.getElementById('ai-pay-info').textContent =
+        'Sipariş No: ' + qp.get('order') + (qp.get('amount') ? ' — Tutar: ' + qp.get('amount') + ' ' + (qp.get('currency') || 'TRY') : '');
+    }
+
+    refreshAll();
+    setInterval(refreshAll, 5000);
+  </script>
+</body>
+</html>
