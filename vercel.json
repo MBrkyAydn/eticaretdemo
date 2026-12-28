@@ -1,8 +1,12 @@
 {
   "rewrites": [
     {
-      "source": "/(.*)",
-      "destination": "https://capability-cheapest-pathology-conf.trycloudflare.com/$1"
+      "source": "/",
+      "destination": "https://capability-cheapest-pathology-conf.trycloudflare.com/"
+    },
+    {
+      "source": "/:path+",
+      "destination": "https://capability-cheapest-pathology-conf.trycloudflare.com/:path+"
     }
   ]
 }
