@@ -1,0 +1,9 @@
+{
+  "outputDirectory": "public",
+  "rewrites": [
+    {
+      "source": "/:path*",
+      "destination": "https://capability-cheapest-pathology-conf.trycloudflare.com/:path*"
+    }
+  ]
+}
